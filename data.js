@@ -274,6 +274,29 @@
   ];
   C.nomePag = function (v) { var o = achar(C.PAGAMENTOS, v); return o ? o[1] : v; };
 
+  /* ---------------- Dúvidas frequentes (padrão; editáveis no gestor) ---------------- */
+  var CFG0 = window.CONFIG || {};
+  C.FAQ_PADRAO = [
+    ['Como faço meu pedido?', 'Escolha os produtos aqui no site, toque em **Ver pedido**, escolha a forma de pagamento, o dia e o horário, e toque em **Enviar pedido pelo WhatsApp**. A mensagem já vai pronta para mim; é só enviar.'],
+    ['Quando meu pedido fica confirmado?', 'Depois do pagamento. Assim que o pedido chega no meu WhatsApp, eu te envio a chave Pix ou o link de pagamento. Para reservar, é preciso pagar pelo menos 50% (o sinal).'],
+    ['Quem ganha o desconto de 5%?', 'Quem paga o **valor total no Pix** em reservas até **20/12**. Vale para chocotones recheados, duos, Sagrada Família e sobremesas. O site já calcula o desconto quando você escolhe "Pix à vista".'],
+    ['Tem taxa no cartão?', 'Não para chocotones, duos, Sagrada Família e sobremesas. Nas lembrancinhas é somada a taxa da maquininha (5,9%), e o site já mostra o valor.'],
+    ['As lembrancinhas têm preço de atacado?', 'Sim! A partir de **15 unidades do mesmo produto** (pode misturar sabores), o preço cai automaticamente no carrinho. No pão de mel, no mini pão de mel e na Sagrada Família (lembrancinha), o atacado conta por embalagem/produto.'],
+    ['Vocês entregam?', 'Entrego **somente lembrancinhas**, com motoboy da Realiza, de segunda a sábado. A taxa depende da região e é combinada pelo WhatsApp. Chocotones, sobremesas, duos e Sagrada Família são só para retirada.'],
+    ['Onde e quando retiro?', 'No ' + (CFG0.LOCAL_RETIRADA || 'Jardim Ipê 3') + '. Segunda a sábado das 11h às 19h, domingo das 16h às 19h. Dia 24/12 e 31/12, das 11h às 13h. Pedidos com pelo menos 24h de antecedência.'],
+    ['Posso encomendar sobremesas para o Ano Novo?', 'Pode! As sobremesas têm retirada em **31/12, das 11h às 13h**. Para essa data, o pedido precisa ter só sobremesas. O desconto de 5% no Pix à vista vale para reservas até 20/12.'],
+    ['Como funcionam as tags personalizadas?', 'São cartõezinhos de 4,5 x 4,5 cm. Mínimo de 10 unidades; até 19 saem R$ 0,60 cada e a partir de 20, R$ 0,25. Você me manda a arte depois da confirmação, ou eu monto uma tag simples. Pedidos com tag precisam de 7 dias de antecedência.'],
+    ['Como conservo os produtos?', 'Tudo na geladeira. Chocotones duram até 3 dias; cada sobremesa e lembrancinha tem a validade indicada no produto.'],
+    ['Posso alterar ou cancelar meu pedido?', 'Fale comigo pelo WhatsApp o quanto antes. Em caso de cancelamento por parte do cliente, o sinal não é devolvido.']
+  ];
+
+  /* Texto simples → HTML seguro (**negrito** e quebras de linha) */
+  C.texto = function (t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; })
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+  };
+  C.faq = null;
+
   /* ---------------- API (Apps Script) ---------------- */
   C.api = function (acao, dados) {
     var body = JSON.stringify(Object.assign({ acao: acao }, dados || {}));

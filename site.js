@@ -55,19 +55,8 @@
       '<b>G:</b> serve de 10 a 12 pessoas · 27,5 x 18,9 x 10,3 cm',
       'Medidas em comprimento x largura x altura. Porções calculadas de 100 g a 150 g por pessoa.']]
   ];
-  var FAQ = [
-    ['Como faço meu pedido?', 'Escolha os produtos aqui no site, toque em <b>Ver pedido</b>, escolha a forma de pagamento, o dia e o horário, e toque em <b>Enviar pedido pelo WhatsApp</b>. A mensagem já vai pronta para mim; é só enviar.'],
-    ['Quando meu pedido fica confirmado?', 'Depois do pagamento. Assim que o pedido chega no meu WhatsApp, eu te envio a chave Pix ou o link de pagamento. Para reservar, é preciso pagar pelo menos 50% (o sinal).'],
-    ['Quem ganha o desconto de 5%?', 'Quem paga o <b>valor total no Pix</b> em reservas até <b>20/12</b>. Vale para chocotones recheados, duos, Sagrada Família e sobremesas. O site já calcula o desconto quando você escolhe "Pix à vista".'],
-    ['Tem taxa no cartão?', 'Não para chocotones, duos, Sagrada Família e sobremesas. Nas lembrancinhas é somada a taxa da maquininha (5,9%), e o site já mostra o valor.'],
-    ['As lembrancinhas têm preço de atacado?', 'Sim! A partir de <b>15 unidades do mesmo produto</b> (pode misturar sabores), o preço cai automaticamente no carrinho. No pão de mel, no mini pão de mel e na Sagrada Família (lembrancinha), o atacado conta por embalagem/produto.'],
-    ['Vocês entregam?', 'Entrego <b>somente lembrancinhas</b>, com motoboy da Realiza, de segunda a sábado. A taxa depende da região e é combinada pelo WhatsApp. Chocotones, sobremesas, duos e Sagrada Família são só para retirada.'],
-    ['Onde e quando retiro?', 'No ' + esc(CFG.LOCAL_RETIRADA) + '. Segunda a sábado das 11h às 19h, domingo das 16h às 19h. Dia 24/12 e 31/12, das 11h às 13h. Pedidos com pelo menos 24h de antecedência.'],
-    ['Posso encomendar sobremesas para o Ano Novo?', 'Pode! As sobremesas têm retirada em <b>31/12, das 11h às 13h</b>. Para essa data, o pedido precisa ter só sobremesas. O desconto de 5% no Pix à vista vale para reservas até 20/12.'],
-    ['Como funcionam as tags personalizadas?', 'São cartõezinhos de 4,5 x 4,5 cm. Mínimo de 10 unidades; até 19 saem R$ 0,60 cada e a partir de 20, R$ 0,25. Você me manda a arte depois da confirmação, ou eu monto uma tag simples. Pedidos com tag precisam de 7 dias de antecedência.'],
-    ['Como conservo os produtos?', 'Tudo na geladeira. Chocotones duram até 3 dias; cada sobremesa e lembrancinha tem a validade indicada no produto.'],
-    ['Posso alterar ou cancelar meu pedido?', 'Fale comigo pelo WhatsApp o quanto antes. Em caso de cancelamento por parte do cliente, o sinal não é devolvido.']
-  ];
+
+  function faqAtual() { return C.faq && C.faq.length ? C.faq : C.FAQ_PADRAO; }
 
   /* ================= CATÁLOGO ================= */
   function ctl(key, min) {
@@ -155,7 +144,7 @@
       h += '<section class="cat" id="cat-' + c.id + '"><h2>' + c.icone + ' ' + esc(c.nome) + '</h2><p class="sub">' + esc(c.sub) + '</p><div class="grid">' +
         C.PRODUTOS.filter(function (p) { return p.cat === c.id; }).map(cardHtml).join('') + '</div></section>';
     });
-    h += '<section class="cat faq" id="cat-faq"><h2>❓ Dúvidas frequentes</h2>' + FAQ.map(function (f) { return '<details class="qa"><summary>' + esc(f[0]) + '</summary><div>' + f[1] + '</div></details>'; }).join('') +
+    h += '<section class="cat faq" id="cat-faq"><h2>❓ Dúvidas frequentes</h2>' + faqAtual().map(function (f) { return '<details class="qa"><summary>' + esc(f[0]) + '</summary><div>' + C.texto(f[1]) + '</div></details>'; }).join('') +
       '<p style="margin-top:14px"><a class="btn wa" href="' + waLink('Olá! Tenho uma dúvida sobre as encomendas de Natal.') + '" target="_blank" rel="noopener">💬 Ainda com dúvida? Fale comigo no WhatsApp</a></p></section>';
     h += '</div></main><footer><div class="wrap"><p>Le Cantinho Doce · Foz do Iguaçu, PR</p><p>Instagram: <a href="https://www.instagram.com/' + esc(CFG.INSTAGRAM) + '" target="_blank" rel="noopener">@' + esc(CFG.INSTAGRAM) + '</a> · WhatsApp (45) 99841-6150</p></div></footer>';
     root.innerHTML = h;
@@ -190,12 +179,13 @@
     if (!t.n) return 'Seu pedido está vazio.';
     if (!order.pag) return 'Escolha a forma de pagamento.';
     if (!order.dia) return 'Escolha o dia ' + (entrega() ? 'da entrega.' : 'da retirada.');
-    if (!order.hora || C.horarios(order.dia, t, entrega()).indexOf(order.hora) < 0) return 'Escolha o horário.';
+    if (!order.hora || (order.hora !== 'A combinar' && C.horarios(order.dia, t, entrega()).indexOf(order.hora) < 0)) return 'Escolha o horário.';
     if (order.nome.trim().split(/\s+/).filter(function (w) { return w.length > 1; }).length < 2) return 'Informe seu nome e sobrenome.';
     var dg = order.tel.replace(/\D/g, ''); if (dg.length < 10 || dg.length > 13) return 'Informe seu WhatsApp com DDD.';
     if (entrega() && order.end.trim().length < 8) return 'Informe o endereço completo da entrega.';
     return '';
   }
+  function quando() { return order.hora === 'A combinar' ? ' · horário a combinar' : ' às ' + order.hora; }
   function codigo() {
     if (!order.codigo) {
       var cs = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = '', d = new Date();
@@ -213,7 +203,7 @@
     m += 'Total: ' + money(t.total) + (entrega() ? ' + taxa de entrega a combinar' : '') + '\n\n';
     m += 'Pagamento: ' + C.nomePag(order.pag) + '\n';
     if (t.sinal) m += 'Sinal de 50%: ' + money(t.sinal) + ' · Restante: ' + money(t.restante) + '\n';
-    m += (entrega() ? 'Entrega' : 'Retirada') + ': ' + C.diaSemana(order.dia) + ', ' + C.br(order.dia) + ' às ' + order.hora + '\n';
+    m += (entrega() ? 'Entrega' : 'Retirada') + ': ' + C.diaSemana(order.dia) + ', ' + C.br(order.dia) + quando() + '\n';
     if (entrega()) m += 'Endereço: ' + order.end.trim() + '\n';
     m += 'Nome: ' + order.nome.trim() + '\nWhatsApp: ' + order.tel.trim() + '\n';
     if (order.obs.trim()) m += 'Observação: ' + order.obs.trim() + '\n';
@@ -242,7 +232,7 @@
     if (order.codigo && order.href) {
       h = '<div class="sheet" role="dialog" aria-label="Pedido enviado"><div class="sheet-head"><strong>Pedido ' + esc(order.codigo) + '</strong><button type="button" class="chip" data-act="fechar">Fechar</button></div>' +
         '<p class="done-ok">✓ Pedido pronto no seu WhatsApp!</p><p><b>Confira se a mensagem foi enviada.</b> O pedido só vale depois que ele chega para mim pelo WhatsApp. Por lá eu te mando a chave Pix ou o link de pagamento.</p>' +
-        '<div class="sum"><div><span>Total</span><b>' + money(t.total) + '</b></div><div><span>' + (entrega() ? 'Entrega' : 'Retirada') + '</span><span>' + esc(C.br(order.dia)) + ' às ' + esc(order.hora) + '</span></div></div>' +
+        '<div class="sum"><div><span>Total</span><b>' + money(t.total) + '</b></div><div><span>' + (entrega() ? 'Entrega' : 'Retirada') + '</span><span>' + esc(C.br(order.dia) + quando()) + '</span></div></div>' +
         '<p style="margin-top:14px"><a class="btn wa full" href="' + esc(order.href) + '" target="_blank" rel="noopener">O WhatsApp não abriu? Toque aqui</a></p>' +
         '<p style="margin-top:10px"><button type="button" class="btn ghost full" data-act="novo">Fazer outro pedido</button></p></div>';
       modal.innerHTML = h; return;
@@ -283,8 +273,8 @@
     else h += '<select id="dia" data-f="dia"><option value="">Escolha o dia</option>' + dias.map(function (d) { return '<option value="' + d[0] + '"' + (d[0] === order.dia ? ' selected' : '') + '>' + esc(d[1]) + '</option>'; }).join('') + '</select>';
     if (order.dia) {
       var hs = C.horarios(order.dia, t, entrega());
-      if (order.hora && hs.indexOf(order.hora) < 0) order.hora = '';
-      h += '<h4><label for="hora">Horário</label></h4><select id="hora" data-f="hora"><option value="">Escolha o horário</option>' + hs.map(function (x) { return '<option' + (x === order.hora ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>';
+      if (order.hora && order.hora !== 'A combinar' && hs.indexOf(order.hora) < 0) order.hora = '';
+      h += '<h4><label for="hora">Horário</label></h4><select id="hora" data-f="hora"><option value="">Escolha o horário</option>' + hs.map(function (x) { return '<option' + (x === order.hora ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '<option value="A combinar"' + (order.hora === 'A combinar' ? ' selected' : '') + '>Ainda não sei · horário a combinar</option></select>' + (order.hora === 'A combinar' ? '<p class="info">Sem problema! Combinamos o horário pelo WhatsApp, dentro do funcionamento do dia.</p>' : '');
     }
     h += '<p class="info">Seg a sáb, 11h às 19h · dom, 16h às 19h · 24/12 e 31/12, 11h às 13h · mínimo de 24h de antecedência.' + (t.soSob ? ' Sobremesas também podem ser retiradas em <b>31/12</b> para o Ano Novo.' : '') + '</p>';
 
@@ -364,7 +354,7 @@
 
   render();
   if (C.apiPronta()) {
-    fetch(CFG.API_URL + '?acao=catalogo').then(function (r) { return r.json(); }).then(function (j) { if (j && j.disp) { C.disp = j.disp; render(); } }).catch(function () { });
+    fetch(CFG.API_URL + '?acao=catalogo').then(function (r) { return r.json(); }).then(function (j) { if (j && j.disp) { C.disp = j.disp; if (j.faq && j.faq.length) C.faq = j.faq; render(); } }).catch(function () { });
   }
   window.__site = { cart: cart, order: function () { return order; } };
 })();
